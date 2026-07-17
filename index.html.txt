@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Sensi Modo KAZE</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #202024; /* Fundo cinza escuro moderno */
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container, .login-container {
+            background-color: #29292e; /* Containers cinza um pouco mais claros */
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+        }
+        h1 {
+            color: #ff5555;
+            margin-bottom: 15px;
+            font-size: 22px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        p {
+            color: #a8a8b3;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            text-align: left;
+            font-weight: bold;
+        }
+        select, input[type="password"], button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            box-sizing: border-box;
+        }
+        select, input[type="password"] {
+            background-color: #323238;
+            color: white;
+            border: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #ff5555;
+        }
+        button {
+            background-color: #ff5555;
+            color: white;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-transform: uppercase;
+        }
+        button:hover {
+            background-color: #cc4444;
+        }
+        .brand-container {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        .brand-container select {
+            margin-bottom: 0;
+            flex: 1;
+        }
+        .btn-recado {
+            display: none;
+            background-color: #ffd700;
+            color: #121214;
+            padding: 12px 15px;
+            border-radius: 5px;
+            border: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+        .btn-recado:hover {
+            background-color: #ffcc00;
+        }
+        .result-box {
+            background-color: #323238;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: left;
+        }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #404047;
+            padding-bottom: 5px;
+        }
+        .result-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .value {
+            color: #ff5555;
+            font-weight: bold;
+        }
+        .vip-tag {
+            color: #ffd700 !important;
+            font-weight: bold;
+            display: none;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: pulse 1.5s infinite;
+        }
+        .recado-box {
+            display: none;
+            background-color: #2e2a1f;
+            border: 2px solid #ffd700;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 13px;
+            line-height: 1.5;
+            text-transform: uppercase;
+        }
+        .error-msg {
+            color: #ff5555;
+            font-weight: bold;
+            margin-top: 10px;
+            display: none;
+            font-size: 14px;
+        }
+        
+        .habilidade-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .habilidade-label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 15px;
+            text-transform: uppercase;
+            color: #a8a8b3;
+            letter-spacing: 1px;
+        }
+        .btn-toggle {
+            width: 100%;
+            padding: 12px;
+            border-radius: 5px;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+        .btn-toggle:last-child {
+            margin-bottom: 0;
+        }
+        .btn-toggle.inactive {
+            background-color: #404047;
+            color: #a8a8b3;
+        }
+        .btn-toggle.active {
+            background-color: #00ff88;
+            color: #121214;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+        }
+
+        .creditos-container {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px dashed #404047;
+        }
+        .btn-creditos {
+            background-color: transparent;
+            color: #a8a8b3;
+            border: 1px solid #404047;
+            padding: 8px 15px;
+            font-size: 13px;
+            width: auto;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+        .btn-creditos:hover {
+            background-color: #323238;
+            color: #ffffff;
+        }
+        .creditos-texto {
+            display: none;
+            font-size: 14px;
+            color: #ffd700;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            background-color: #00ff88;
+            color: #121214;
+            font-weight: bold;
+            padding: 15px 25px;
+            border-radius: 5px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            font-size: 16px;
+            z-index: 1000;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="toast" class="toast-notification">ativado com sucesso, aproveite 🎉</div>
+
+<div id="login-container" class="login-container">
+    <h1>ACESSO RESTRITO</h1>
+    <p>Para liberar o Gerador de Sensi, insira a senha exclusiva abaixo:</p>
+    
+    <input type="password" id="password" placeholder="Digite a senha de acesso..." onkeydown="checarTecla(event)">
+    <button onclick="verificarSenha()">Entrar no Sistema</button>
+    <div id="error-msg" class="error-msg">❌ Senha Incorreta! Tente novamente.</div>
+</div>
+
+<div id="app-container" class="container" style="display: none;">
+    <h1>gerador de sensi modo kaze</h1>
+    
+    <label for="brand">Modelo do Celular:</label>
+    <div class="brand-container">
+        <select id="brand" onchange="alterarSensi()">
+            <option value="samsung">Samsung (Galaxy Series)</option>
+            <option value="motorola">Motorola (Moto G/Edge)</option>
+            <option value="xiaomi">Xiaomi (POCO / Redmi)</option>
+            <option value="iphone">iPhone (iOS)</option>
+            <option value="realme">Realme</option>
+            <option value="infinix">Infinix</option>
+            <option value="vip">⭐ VIP - Sensi Especial</option>
+        </select>
+        <button id="btnRecado" class="btn-recado" onclick="toggleRecado()">Recado</button>
+    </div>
+
+    <div id="recadoBox" class="recado-box">
+        QUANDO ATUALIZAR VAI NO MEU PERFIL DO TIKTOK nome:kaze2.5, PRA VC ESTÁ PEGANDO A KEY NO MEU PV
+    </div>
+
+    <div class="result-box">
+        <div class="result-item"><span>Geral:</span> <span id="geral" class="value">0</span></div>
+        <div class="result-item"><span>Ponto Vermelho (Red Dot):</span> <span id="reddot" class="value">0</span></div>
+        <div class="result-item"><span>Mira 2x:</span> <span id="mira2x" class="value">0</span></div>
+        <div class="result-item"><span>Mira 4x:</span> <span id="mira4x" class="value">0</span></div>
+        <div class="result-item"><span>Mira AWM:</span> <span id="awm" class="value">0</span></div>
+        <div class="result-item"><span>Olhadinha:</span> <span id="olhadinha" class="value">0</span></div>
+        <div class="result-item" style="margin-top: 10px; color: #e1e1e6;"><span>Botão de Atirar:</span> <span id="botao" class="value" style="color: #ffffff;">0%</span></div>
+        <div class="result-item" style="color: #00ff88;"><span>DPI Recomendada:</span> <span id="dpi" class="value" style="color: #00ff88;">0</span></div>
+    </div>
+    
+    <div class="habilidade-container">
+        <div class="habilidade-label">anti ban e blacklist</div>
+        <button id="toggleAntiBan" class="btn-toggle inactive" onclick="toggleAntiBan()">Desativado</button>
+
+        <div class="habilidade-label">hs pescoço🍓</div>
+        <button id="toggleHSPescoco" class="btn-toggle inactive" onclick="toggleHSPescoco()">Desativado</button>
+
+        <div class="habilidade-label">habilidade do kaze</div>
+        <button id="toggleKaze" class="btn-toggle inactive" onclick="toggleHabilidade()">Desativado</button>
+    </div>
+    
+    <div id="vipText" class="vip-tag" style="margin-top: 20px;">👑 sensi do rei kaze 👑</div>
+
+    <div class="creditos-container">
+        <button class="btn-creditos" onclick="mostrarCreditos()">Créditos</button>
+        <div id="textoCreditos" class="creditos-texto">criadores: davi, Bella.</div>
+    </div>
+</div>
+
+<script>
+    const bancoSensi = {
+        samsung:  { geral: 162, reddot: 128, mira2x: 125, mira4x: 122, awm: 72, olhadinha: 95, botao: "51%", dpi: "620" },
+        motorola: { geral: 174, reddot: 130, mira2x: 127, mira4x: 124, awm: 75, olhadinha: 97, botao: "50%", dpi: "580" },
+        xiaomi:   { geral: 131, reddot: 126, mira2x: 123, mira4x: 121, awm: 70, olhadinha: 92, botao: "48%", dpi: "610" },
+        iphone:   { geral: 125, reddot: 122, mira2x: 120, mira4x: 118, awm: 68, olhadinha: 90, botao: "54%", dpi: "Cursor em 140" },
+        realme:   { geral: 133, reddot: 129, mira2x: 126, mira4x: 123, awm: 71, olhadinha: 94, botao: "51%", dpi: "560" },
+        infinix:  { geral: 129, reddot: 131, mira2x: 128, mira4x: 125, awm: 74, olhadinha: 98, botao: "49%", dpi: "540" },
+        vip:      { geral: 190, reddot: 185, mira2x: 178, mira4x: 168, awm: 75, olhadinha: 90, botao: "48%", dpi: "500" }
+    };
+
+    let habilidadeAtiva = false;
+    let hsPescocoAtivo = false;
+    let antiBanAtivo = false;
+    let timeoutNotificacao;
+
+    function exibirNotificacao(texto) {
+        const toast = document.getElementById('toast');
+        clearTimeout(timeoutNotificacao);
+        
+        toast.innerText = texto;
+        toast.style.display = 'block';
+        
+        timeoutNotificacao = setTimeout(function() {
+            toast.style.display = 'none';
+        }, 4000);
+    }
+
+    function verificarSenha() {
+        const senhaInserida = document.getElementById('password').value;
+        const errorMsg = document.getElementById('error-msg');
+        
+        if (senhaInserida === "KAZEV1") {
+            document.getElementById('login-container').style.display = 'none';
+            document.getElementById('app-container').style.display = 'block';
+            alterarSensi(); 
+            
+            // Exibe a notificação de boas-vindas ao logar por 4 segundos
+            exibirNotificacao("seja bem vindo✨");
+        } else {
+            errorMsg.style.display = 'block';
+            document.getElementById('password').value = '';
+            document.getElementById('password').focus();
+        }
+    }
+
+    function checarTecla(event) {
+        if (event.key === 'Enter') {
+            verificarSenha();
+        }
+    }
+
+    function alterarSensi() {
+        const brand = document.getElementById('brand').value;
+        const dados = bancoSensi[brand];
+        const vipText = document.getElementById('vipText');
+        const btnRecado = document.getElementById('btnRecado');
+        const recadoBox = document.getElementById('recadoBox');
+
+        if (dados) {
+            document.getElementById('geral').innerText = dados.geral;
+            document.getElementById('reddot').innerText = dados.reddot;
+            document.getElementById('mira2x').innerText = dados.mira2x;
+            document.getElementById('mira4x').innerText = dados.mira4x;
+            document.getElementById('awm').innerText = dados.awm;
+            document.getElementById('olhadinha').innerText = dados.olhadinha;
+            document.getElementById('botao').innerText = dados.botao;
+            document.getElementById('dpi').innerText = dados.dpi;
+        }
+
+        if (brand === 'vip') {
+            vipText.style.display = 'block';
+            btnRecado.style.display = 'block';
+        } else {
+            vipText.style.display = 'none';
+            btnRecado.style.display = 'none';
+            recadoBox.style.display = 'none';
+        }
+    }
+
+    function toggleRecado() {
+        const recadoBox = document.getElementById('recadoBox');
+        if (recadoBox.style.display === 'block') {
+            recadoBox.style.display = 'none';
+        } else {
+            recadoBox.style.display = 'block';
+        }
+    }
+
+    function toggleAntiBan() {
+        const btn = document.getElementById('toggleAntiBan');
+        antiBanAtivo = !antiBanAtivo;
+
+        if (antiBanAtivo) {
+            btn.innerText = "Ativado";
+            btn.className = "btn-toggle active";
+            exibirNotificacao("ativado com sucesso, aproveite 🎉");
+        } else {
+            btn.innerText = "Desativado";
+            btn.className = "btn-toggle inactive";
+            document.getElementById('toast').style.display = 'none';
+        }
+    }
+
+    function toggleHSPescoco() {
+        const btn = document.getElementById('toggleHSPescoco');
+        hsPescocoAtivo = !hsPescocoAtivo;
+
+        if (hsPescocoAtivo) {
+            btn.innerText = "Ativado";
+            btn.className = "btn-toggle active";
+            exibirNotificacao("ativado com sucesso, aproveite 🎉");
+        } else {
+            btn.innerText = "Desativado";
+            btn.className = "btn-toggle inactive";
+            document.getElementById('toast').style.display = 'none';
+        }
+    }
+
+    function toggleHabilidade() {
+        const btn = document.getElementById('toggleKaze');
+        habilidadeAtiva = !habilidadeAtiva;
+
+        if (habilidadeAtiva) {
+            btn.innerText = "Ativado";
+            btn.className = "btn-toggle active";
+            exibirNotificacao("ativado com sucesso, aproveite 🎉");
+        } else {
+            btn.innerText = "Desativado";
+            btn.className = "btn-toggle inactive";
+            document.getElementById('toast').style.display = 'none';
+        }
+    }
+
+    function mostrarCreditos() {
+        const campoCreditos = document.getElementById('textoCreditos');
+        if (campoCreditos.style.display === 'block') {
+            campoCreditos.style.display = 'none';
+        } else {
+            campoCreditos.style.display = 'block';
+        }
+    }
+</script>
+
+</body>
+</html>
